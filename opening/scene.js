@@ -249,10 +249,10 @@ function frame(dt) {
   const [cx, cy] = toScreen(...stageSet.carAt()), cw = Math.max(48, .062 / view.sx * view.w); $('car').style.cssText = `width:${cw}px;height:${cw}px;transform:translate(${cx - cw / 2}px,${cy - cw / 2}px)`;
 }
 function loop(now) {
-  requestAnimationFrame(loop); const dt = (now - last) / 1000; last = now; if (document.hidden || !onScreen || dt > .5) return;
+  requestAnimationFrame(loop); const dt = (now - last) / 1000; last = now; if (document.hidden || !onScreen) return;
   frame(Math.min(dt, .2));                                      // keep to real time, so slow devices see fewer frames, not a longer show
-  slow += dt > .024 ? 1 : -1.5; slow = Math.max(0, slow); if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr * .8); slow = 0; size(); }   // keep it smooth on slower phones
+  if (dt < .5) slow += dt > .024 ? 1 : -1.5; slow = Math.max(0, slow); if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr * .8); slow = 0; size(); }   // keep it smooth on slower phones
 }
 layout(); placeButton(); placeLine();
 build().then(() => { frame(.016); canvas.classList.add('on'); if (window.__manual) window.__fig = { frame, roar, replay,  renderer, view }; else requestAnimationFrame(t => { last = t; loop(t); }); })
-  .catch(e => { console.warn('Showing the still picture instead:', e); canvas.remove(); still.classList.add('lit'); line.classList.add('lit'); });
+  .catch(e => { console.warn('Showing the still picture instead:', e); canvas.remove(); still.classList.add('lit'); line.classList.add('lit'); for (const b of ['again', 'ship', 'car']) $(b).hidden = true; });

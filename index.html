@@ -33,6 +33,9 @@ html,body{background:var(--ink);color:var(--text);font:400 17px/1.5 Rubik,system
 #stage{position:relative;height:100vh;height:100svh;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #still{position:absolute;inset:0;background:url(/opening/empty.jpg) 58% 50%/cover}
 #still.lit{background-image:url(/opening/awake.jpg)}
+/* browsers without 3D get this picture; on squarer screens the whole name must still fit */
+@media(max-aspect-ratio:8/5){#still.lit{inset:auto;left:-3%;width:106%;top:50%;aspect-ratio:8/5;transform:translateY(-53%);background-size:100% 100%;-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 76%,transparent);mask-image:linear-gradient(transparent,#000 30%,#000 76%,transparent)}}
+[hidden]{display:none!important}
 canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .9s}
 canvas.on{opacity:1}
 #ship,#car{position:absolute;left:0;top:0;padding:0;border:0;background:none;color:inherit;cursor:pointer;border-radius:40px;touch-action:pan-y}

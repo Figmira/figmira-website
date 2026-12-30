@@ -1,7 +1,7 @@
 // Figmira opening screen.
 // The picture is made in Blender as separate layers of light (moon, engine, windows, glow).
 // Three.js adds them back together live, so each light can be switched on, flicker and spread.
-import { makeStage } from './stage.js?v=3';
+import { makeStage } from './stage.js?v=4';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
 
 const $ = id => document.getElementById(id);
@@ -158,7 +158,8 @@ void main(){
   gl_FragColor = vec4(c,1.);
 }`;
 
-let quad, opening, stageSet, renderer, scene, cam, mat, sparks, dpr = Math.min(devicePixelRatio || 1, 2);
+let quad, opening, stageSet, renderer, scene, cam, mat, sparks, dpr = Math.min(devicePixelRatio || 1, innerWidth < innerHeight ? 2.5 : 2);
+const SOFTEST = Math.min(dpr, 1.5);                             // never blurrier than this, even on slow phones
 const SPARKS = 150, bits = Array.from({ length: SPARKS }, () => ({ life: 0 }));
 
 function noiseTexture() {                             // soft, tiling noise for mist, water and smoke
@@ -253,7 +254,8 @@ function frame(dt) {
 function loop(now) {
   requestAnimationFrame(loop); const dt = (now - last) / 1000; last = now; if (document.hidden || !onScreen) return;
   frame(Math.min(dt, .2));                                      // keep to real time, so slow devices see fewer frames, not a longer show
-  if (dt < .5) slow += dt > .024 ? 1 : -1.5; slow = Math.max(0, slow); if (slow > 45 && dpr > 1) { dpr = Math.max(1, dpr * .8); slow = 0; size(); }   // keep it smooth on slower phones
+  if (dt < .5) slow += dt > .038 ? 1 : -1.5;                  // phones often hold pages to 30 pictures a second to save battery; that is not slow
+  slow = Math.max(0, slow); if (slow > 45 && dpr > SOFTEST) { dpr = Math.max(SOFTEST, dpr * .8); slow = 0; size(); }   // keep it smooth on slower phones
 }
 layout(); placeButton(); placeLine();
 build().then(() => { frame(.016); canvas.classList.add('on'); if (window.__manual) window.__fig = { frame, roar, replay,  renderer, view }; else requestAnimationFrame(t => { last = t; loop(t); }); })

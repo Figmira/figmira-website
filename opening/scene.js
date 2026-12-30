@@ -1,7 +1,7 @@
 // Figmira opening screen.
 // The picture is made in Blender as separate layers of light (moon, engine, windows, glow).
 // Three.js adds them back together live, so each light can be switched on, flicker and spread.
-import { makeStage } from './stage.js';
+import { makeStage } from './stage.js?v=2';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
 
 const $ = id => document.getElementById(id);
@@ -50,6 +50,8 @@ function placeLine() {
   const menu = document.querySelector('header').getBoundingClientRect().bottom, room = toScreen(0, .365)[1] - menu, low = room < 92;
   line.classList.toggle('low', low); line.style.setProperty('--mid', menu + room * (view.narrow ? .54 : .47) + 'px');
   line.style.setProperty('--size', (low ? clamp(view.h * .06, 20, 30) : Math.min(room * (view.narrow ? .26 : .37), view.w * (view.narrow ? .105 : .05), 104)) + 'px');
+  // snow starts just below the words, so no flake ever crosses them
+  view.snowTop = low ? .235 : clamp((line.getBoundingClientRect().bottom - stage.getBoundingClientRect().top) / view.h * view.sy - view.sy / 2 + centre().y + .008, .235, .36);
 }
 const centre = () => ({ x: clamp(.4845, view.sx / 2, 1 - view.sx / 2), y: view.sy < 1 ? clamp(.55, view.sy / 2, 1 - view.sy / 2) : .5 + .06 * clamp((view.sy - 1) * 4) });
 const toScreen = (x, y) => { const c = centre(); return [((x - c.x) / view.sx + .5) * view.w, ((y - c.y) / view.sy + .5) * view.h]; };

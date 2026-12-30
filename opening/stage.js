@@ -79,10 +79,11 @@ export async function makeStage(THREE, load, { ASPECT, LANDS, ease, clamp }) {
       put(dust, i, on ? b.x : -9, b.y || 0, on ? .20 * ease(b.life * 1.3) * ease((1 - b.life) * 9) : 0, on ? b.size * px * 2 : 0);
     });
     const cold = still ? 0 : ease((show - LANDS[3] - .2) / 1.8);      // light snow, only over the mountain
+    const top = view.snowTop || .235;
     snow.list.forEach((b, i) => {
-      b.y += b.v * dt; if (b.y > .703) { b.y = rnd(.235, .27); b.x = rnd(.385, .585); }
+      b.y += b.v * dt; if (b.y > .703) { b.y = rnd(top, top + .035); b.x = rnd(.385, .585); }
       const x = b.x + Math.sin(clock * b.w + b.p) * .006 + Math.sin(clock * .35) * .004;
-      put(snow, i, x, b.y, cold * b.a * ease((x - .378) / .03) * ease((.592 - x) / .03) * ease((b.y - .235) / .06) * ease((.705 - b.y) / .03), Math.max(1.6 * dpr, b.s * px / 900));
+      put(snow, i, x, b.y, cold * b.a * ease((x - .378) / .03) * ease((.592 - x) / .03) * ease((b.y - top) / .045) * ease((.705 - b.y) / .03), Math.max(1.6 * dpr, b.s * px / 900));
     });
     // the car waits at the start line, drives the whole G and parks at the end
     const s = still && !trip.spin ? 99 : show - trip.start - trip.spin, k = drive(Math.max(0, s)), v = s > TIME || s < 0 ? 0 : Math.abs(drive(s + .03) - drive(s - .03)) / .06, turn = trip.spin ? ease((s + trip.spin) / trip.spin) : 1, h = spot(k, turn * 2 - 1), lift = off[2];

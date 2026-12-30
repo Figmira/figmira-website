@@ -17,11 +17,11 @@ export async function makeStage(THREE, load, { ASPECT, LANDS, ease, clamp }) {
     const o = new THREE.Points(g, m); o.frustumCulled = false; all.add(o); return { P, L, list: Array.from({ length: n }, () => ({ life: 0 })) };
   }
   const put = (s, i, x, y, a, size) => { const p = at(x, y); s.P.setXYZ(i, p[0], p[1], 0); s.L.setXY(i, a, size); };
-  const dust = dots(150, 'vec3(.36,.43,.57)', true), snow = dots(210, 'vec3(.86,.92,1.)', false);
+  const dust = dots(150, 'vec3(.36,.43,.57)', true), snow = dots(185, 'vec3(.86,.92,1.)', false);
   function puff(x, y, n, wide, power) {
     for (const b of dust.list) { if (n <= 0) return; if (b.life > 0) continue; n--; const s = rnd(-1, 1); Object.assign(b, { x: x + s * wide, y: y + rnd(-.006, .006), vx: s * power * rnd(.5, 1.3), vy: -rnd(.04, .3) * power, life: 1, die: rnd(.55, 1.1), size: rnd(.018, .05) }); }
   }
-  snow.list.forEach(b => Object.assign(b, { x: rnd(.385, .585), y: rnd(.24, .70), v: rnd(.022, .05), w: rnd(.5, 1.6), p: rnd(0, 6.3), s: rnd(2, 5), a: rnd(.45, 1) }));
+  snow.list.forEach(b => Object.assign(b, { x: rnd(.398, .573), y: rnd(.24, .70), v: rnd(.022, .05), w: rnd(.5, 1.6), p: rnd(0, 6.3), s: rnd(2, 5), a: rnd(.45, 1) }));
 
   // ---- rocks: real little 3D stones, lit by the sky and by the engine
   const fire = { value: 0 }, stone = new THREE.ShaderMaterial({ uniforms: { fire },
@@ -78,12 +78,12 @@ export async function makeStage(THREE, load, { ASPECT, LANDS, ease, clamp }) {
       const on = b.life > 0; if (on) { b.life -= dt * b.die; b.vx *= 1 - dt * 2.2; b.vy *= 1 - dt * 1.8; b.x += b.vx * dt; b.y += b.vy * dt; b.size += dt * .035; }
       put(dust, i, on ? b.x : -9, b.y || 0, on ? .20 * ease(b.life * 1.3) * ease((1 - b.life) * 9) : 0, on ? b.size * px * 2 : 0);
     });
-    const cold = still ? 0 : ease((show - LANDS[3] - .2) / 1.8);      // light snow, only over the mountain
+    const cold = still ? 0 : ease((show - LANDS[3] - .2) / 1.8);      // light snow, only over the mountain: never on the G or the rocket
     const top = view.snowTop || .235;
     snow.list.forEach((b, i) => {
-      b.y += b.v * dt; if (b.y > .703) { b.y = rnd(top, top + .035); b.x = rnd(.385, .585); }
+      b.y += b.v * dt; if (b.y > .703) { b.y = rnd(top, top + .035); b.x = rnd(.398, .573); }
       const x = b.x + Math.sin(clock * b.w + b.p) * .006 + Math.sin(clock * .35) * .004;
-      put(snow, i, x, b.y, cold * b.a * ease((x - .378) / .03) * ease((.592 - x) / .03) * ease((b.y - top) / .045) * ease((.705 - b.y) / .03), Math.max(1.6 * dpr, b.s * px / 900));
+      put(snow, i, x, b.y, cold * b.a * ease((x - .394) / .02) * ease((.577 - x) / .02) * ease((b.y - top) / .045) * ease((.705 - b.y) / .03), Math.max(1.6 * dpr, b.s * px / 900));
     });
     // the car waits at the start line, drives the whole G and parks at the end
     const s = still && !trip.spin ? 99 : show - trip.start - trip.spin, k = drive(Math.max(0, s)), v = s > TIME || s < 0 ? 0 : Math.abs(drive(s + .03) - drive(s - .03)) / .06, turn = trip.spin ? ease((s + trip.spin) / trip.spin) : 1, h = spot(k, turn * 2 - 1), lift = off[2];

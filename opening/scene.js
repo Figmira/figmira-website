@@ -1,7 +1,7 @@
 // Figmira opening screen.
 // The picture is made in Blender as separate layers of light (moon, engine, windows, glow).
 // Three.js adds them back together live, so each light can be switched on, flicker and spread.
-import { makeStage } from './stage.js?v=2';
+import { makeStage } from './stage.js?v=3';
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
 
 const $ = id => document.getElementById(id);
